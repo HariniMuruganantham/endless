@@ -1,0 +1,14 @@
+replicaCount: 2
+image:
+  repository: REGISTRY/endless
+  tag: "1.0.0"
+# Secret holding DATABASE_URL and AUTH_SECRET; create it before installing
+existingSecret: endless-env
+ingress:
+  enabled: false
+  className: nginx
+  host: endless.example.com
+  tlsSecret: endless-tls
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 512Mi }

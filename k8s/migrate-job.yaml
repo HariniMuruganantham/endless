@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: endless-migrate
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: migrate
+          image: REGISTRY/endless:1.0.0
+          command: ["node", "scripts/migrate.mjs"]
+          envFrom: [{ secretRef: { name: endless-env } }]

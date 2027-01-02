@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: { app: {{ .Release.Name }} }
+  template:
+    metadata:
+      labels: { app: {{ .Release.Name }} }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: endless
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports: [{ name: http, containerPort: 3000 }]
+          envFrom: [{ secretRef: { name: {{ .Values.existingSecret }} } }]
+          # static path on purpose: probing /api/health would query the database every few seconds
+          readinessProbe: { httpGet: { path: /manifest.webmanifest, port: http } }
+          livenessProbe: { httpGet: { path: /manifest.webmanifest, port: http }, initialDelaySeconds: 15 }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }

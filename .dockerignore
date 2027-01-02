@@ -1,0 +1,10 @@
+.git
+node_modules
+.next
+.env*
+.vercel
+tests
+docs
+k8s
+helm
+Dockerfile

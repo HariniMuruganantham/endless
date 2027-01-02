@@ -1,0 +1,14 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: endless
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [endless.example.com], secretName: endless-tls }]
+  rules:
+    - host: endless.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: endless, port: { number: 80 } } }

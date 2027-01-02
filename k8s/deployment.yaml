@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: endless
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: endless }
+  template:
+    metadata:
+      labels: { app: endless }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: endless
+          image: REGISTRY/endless:1.0.0
+          ports: [{ name: http, containerPort: 3000 }]
+          envFrom: [{ secretRef: { name: endless-env } }]
+          # static path on purpose: probing /api/health would query the database every few seconds
+          readinessProbe: { httpGet: { path: /manifest.webmanifest, port: http } }
+          livenessProbe: { httpGet: { path: /manifest.webmanifest, port: http }, initialDelaySeconds: 15 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }

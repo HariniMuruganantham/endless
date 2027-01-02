@@ -4,6 +4,7 @@ const csp = [
   "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
 ].join('; ');
 export default {
+  output: 'standalone',
   poweredByHeader: false,
   async headers() {
     return [{ source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }, { key: 'Content-Type', value: 'text/javascript; charset=utf-8' }] }, { source: '/(.*)', headers: [
