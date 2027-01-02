@@ -76,9 +76,9 @@ export default function Shelf() {
     for (const o of laid) if (o.mode === 'flat') { const top = o.y - o.h, dd = Math.abs(y - top); if (dd < 34 && x + it.w > o.x && x < o.x + o.w && dd < bd) { bd = dd; best = top; } }
     return { x: clamp(x, 0, W - it.w), y: best ?? y };
   };
-  const modeLayout = m => { // new place for the open book when its mode changes: a flat book goes on top of the previous flat one
+  const modeLayout = (m, b = cur.b) => { // new place for the open book when its mode changes: a flat book goes on top of the previous flat one
     const o = laid.find(l => l.id === cur.id);
-    return layoutOf({ mode: m, ...changeMode({ ...o, mode: m, ...bookDims(cur.b, m) }, others(o.id), Date.now()) });
+    return layoutOf({ mode: m, ...changeMode({ ...o, mode: m, ...bookDims(b, m) }, others(o.id), Date.now()) });
   };
   const down = (e, it) => { e.currentTarget.setPointerCapture(e.pointerId); setSel(it.key); setDrag({ key: it.key, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, x: it.x, y: it.y, moved: false }); };
   const move = e => drag && setDrag({ ...drag, moved: true, x: drag.ox + (e.clientX - drag.sx) / scale, y: drag.oy + (e.clientY - drag.sy) / scale });
@@ -145,8 +145,8 @@ export default function Shelf() {
               <button onClick={() => { patchBook(cur.b.id, { status: 'tbr', layout: { mode: cur.mode || 'spine' } }); setBooks(bs => bs.filter(x => x.id !== cur.b.id)); setSel(null); }}>Back to TBR</button>
               <button style={{ background: '#e8a8a8' }} onClick={() => removeBook(cur.b)}>Remove</button>
             </div>
-            <input ref={fi} type="file" accept="image/*" hidden onChange={e => onFile(e.target, 260, u => patchBook(cur.b.id, { cover_data: u, layout: modeLayout('front') }))} />
-            <input ref={fs} type="file" accept="image/*" hidden onChange={e => onFile(e.target, 420, u => patchBook(cur.b.id, { spine_data: u, layout: modeLayout('spine') }))} />
+            <input ref={fi} type="file" accept="image/*" hidden onChange={e => onFile(e.target, 260, u => patchBook(cur.b.id, { cover_data: u, layout: modeLayout('front', { ...cur.b, cover_data: u }) }))} />
+            <input ref={fs} type="file" accept="image/*" hidden onChange={e => onFile(e.target, 420, u => patchBook(cur.b.id, { spine_data: u, layout: modeLayout('spine', { ...cur.b, spine_data: u }) }))} />
           </> : (<>
             {cur.d.kind === 'poster' && <div className="dr">{[0, 1, 2, 3, 4].map(i => (
               <button key={i} aria-label={`Poster design ${i + 1}`} onClick={() => putDecor(cur.d, { design: i, img: null })}
